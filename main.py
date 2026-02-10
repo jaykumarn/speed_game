@@ -15,6 +15,9 @@ except:
 
 import pygame
 
+# Compatibility for Pillow 10+
+RESAMPLE_METHOD = getattr(Image, 'Resampling', Image).LANCZOS
+
 
 class SampleApp(tk.Tk):
     def __init__(self):
@@ -37,7 +40,7 @@ class StartPage(tk.Frame):
         ImagePath = 'halloween.png'
         canv = tk.Canvas(self, width=600, height=500, bg='white')
         canv.pack(side='bottom')
-        self.img = ImageTk.PhotoImage(Image.open(ImagePath).resize((600, 500), Image.ANTIALIAS))
+        self.img = ImageTk.PhotoImage(Image.open(ImagePath).resize((600, 500), RESAMPLE_METHOD))
         canv.create_image(0, 0, anchor="nw", image=self.img)
 
         labelFont = tkFont.Font(family="Arial", size=40, weight="bold", slant="italic")
@@ -58,7 +61,7 @@ class CategoryPage(tk.Frame):
         ImagePath = 'halloween.png'
         canv = tk.Canvas(self, width=600, height=500, bg='white')
         canv.pack(side='bottom')
-        self.img = ImageTk.PhotoImage(Image.open(ImagePath).resize((600, 500), Image.ANTIALIAS))
+        self.img = ImageTk.PhotoImage(Image.open(ImagePath).resize((600, 500), RESAMPLE_METHOD))
         canv.create_image(0, 0, anchor="nw", image=self.img)
 
         labelFont = tkFont.Font(family="Arial", size=40, weight="bold", slant="italic")
@@ -91,7 +94,6 @@ class CountryPage(tk.Frame):
         filename = random.choice(os.listdir("./images"))
         code = filename.split(".")[0]
 
-        # 엑셀에 없는 이미지일 경우 예외처리
         while code.upper() not in df.index:
             filename = random.choice(os.listdir("./images"))
             code = filename.split(".")[0]
@@ -106,13 +108,13 @@ class CountryPage(tk.Frame):
         backgroundPath = 'halloween.png'
         canv = tk.Canvas(self, width=600, height=500, bg='white')
         canv.pack()
-        self.img1 = ImageTk.PhotoImage(Image.open(backgroundPath).resize((600, 500), Image.ANTIALIAS))
+        self.img1 = ImageTk.PhotoImage(Image.open(backgroundPath).resize((600, 500), RESAMPLE_METHOD))
         canv.create_image(0, 0, anchor="nw", image=self.img1)
 
         titleFont = tkFont.Font(family="Arial", size=40, weight="bold", slant="italic")
         canv.create_text((600 // 2), (500 // 2) - 190, fill="white", text="Country", font=titleFont)
 
-        self.img2 = ImageTk.PhotoImage(Image.open(countryPath).resize((180, 130), Image.ANTIALIAS))
+        self.img2 = ImageTk.PhotoImage(Image.open(countryPath).resize((180, 130), RESAMPLE_METHOD))
         country_img = canv.create_image(210, 130, anchor="nw", image=self.img2)
 
         labelFont = tkFont.Font(family="Arial", size=17, slant="italic")
@@ -160,7 +162,6 @@ class CountryPage(tk.Frame):
         else:
             canv.after(1000, self.count, canv, timer_text)
 
-    # click check button
     def checkBtn_click(self, master, user_text, check_answer, canv, check_img):
         global answer, country_img
         global correct_count, problem_count
@@ -170,35 +171,31 @@ class CountryPage(tk.Frame):
         check_answer = check_answer.replace(" ", "")
 
         if (user_text == check_answer):
-            # correct
             print('맞았습돠')
             ImagePath = 'correct.png'
-            self.img3 = ImageTk.PhotoImage(Image.open(ImagePath).resize((100, 100), Image.ANTIALIAS))
+            self.img3 = ImageTk.PhotoImage(Image.open(ImagePath).resize((100, 100), RESAMPLE_METHOD))
             resultImage = canv.create_image(450, 30, anchor="nw", image=self.img3)
             correct_count += 1
         else:
-            # wrong
             print('틀렸슴돠')
             ImagePath = 'wrong.png'
-            self.img4 = ImageTk.PhotoImage(Image.open(ImagePath).resize((100, 100), Image.ANTIALIAS))
+            self.img4 = ImageTk.PhotoImage(Image.open(ImagePath).resize((100, 100), RESAMPLE_METHOD))
 
             resultImage = canv.create_image(450, 30, anchor="nw", image=self.img4)
 
-        # resolve 15 problems
         if problem_count <= 0:
             master.switch_frame(FinishPage)
         canv.after(1000, self.delete_img, canv, resultImage)
         filename = random.choice(os.listdir("./images"))
         code = filename.split(".")[0]
 
-        # 엑셀에 없는 이미지일 경우 예외처리
         while code.upper() not in df.index:
             filename = random.choice(os.listdir("./images"))
             code = filename.split(".")[0]
 
         countryPath = "./images/" + filename
         canv.after(1000,self.delete_img, canv, check_img)
-        self.img2 = ImageTk.PhotoImage(Image.open(countryPath).resize((180, 130), Image.ANTIALIAS))
+        self.img2 = ImageTk.PhotoImage(Image.open(countryPath).resize((180, 130), RESAMPLE_METHOD))
         country_img = canv.create_image(210, 130, anchor="nw", image=self.img2)
         answer = df["country"][code.upper()]
 
@@ -216,14 +213,13 @@ class CountryPage(tk.Frame):
             filename = random.choice(os.listdir("./images"))
             code = filename.split(".")[0]
 
-            # 엑셀에 없는 이미지일 경우 예외처리
             while code.upper() not in df.index:
                 filename = random.choice(os.listdir("./images"))
                 code = filename.split(".")[0]
 
             countryPath = "./images/" + filename
             canv.after(1000, self.delete_img, canv, check_img)
-            self.img2 = ImageTk.PhotoImage(Image.open(countryPath).resize((180, 130), Image.ANTIALIAS))
+            self.img2 = ImageTk.PhotoImage(Image.open(countryPath).resize((180, 130), RESAMPLE_METHOD))
             country_img = canv.create_image(210, 130, anchor="nw", image=self.img2)
             answer = df["country"][code.upper()]
 
@@ -246,7 +242,7 @@ class FinishPage(tk.Frame):
         ImagePath = 'halloween.png'
         canv = tk.Canvas(self, width=600, height=500, bg='white')
         canv.pack(side='bottom')
-        self.img = ImageTk.PhotoImage(Image.open(ImagePath).resize((600, 500), Image.ANTIALIAS))
+        self.img = ImageTk.PhotoImage(Image.open(ImagePath).resize((600, 500), RESAMPLE_METHOD))
         canv.create_image(0, 0, anchor="nw", image=self.img)
 
         labelFont = tkFont.Font(family="Arial", size=40, weight="bold")
